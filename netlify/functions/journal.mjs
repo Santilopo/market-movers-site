@@ -6,6 +6,52 @@ const sessions = () => getStore({ name: "mmj-sessions", consistency: "strong" })
 const data = () => getStore({ name: "mmj-trades", consistency: "strong" });
 
 const SESSION_DAYS = 180;
+
+// ---- Whop app login: Whop's proxy adds x-whop-user-token (ES256 JWT) to requests from the Whop app ----
+const WHOP_APP_ID = "app_4kqZtajZ5QM9Rg";
+const WHOP_JWKS_URL = "https://api.whop.com/.well-known/jwks.json";
+const WHOP_ISS = "urn:whopcom:exp-proxy";
+let jwksCache = { keys: null, at: 0 };
+async function whopKeys(force) {
+  const fresh = jwksCache.keys && Date.now() - jwksCache.at < 12 * 3600e3;
+  if (fresh && !(force && Date.now() - jwksCache.at > 30e3)) return jwksCache.keys;
+  const r = await fetch(WHOP_JWKS_URL, { headers: { accept: "application/json" } });
+  if (!r.ok) throw new Error("jwks " + r.status);
+  const j = await r.json();
+  jwksCache = { keys: j.keys || [], at: Date.now() };
+  return jwksCache.keys;
+}
+const b64urlBuf = (s) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+async function verifyWhopToken(token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) return null;
+  let header, payload;
+  try {
+    header = JSON.parse(b64urlBuf(parts[0]).toString("utf8"));
+    payload = JSON.parse(b64urlBuf(parts[1]).toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (header.alg !== "ES256") return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.iss !== WHOP_ISS || !payload.sub || payload.aud !== WHOP_APP_ID) return null;
+  if (typeof payload.exp === "number" && payload.exp < now - 30) return null;
+  if (typeof payload.nbf === "number" && payload.nbf > now + 30) return null;
+  const data = enc.encode(parts[0] + "." + parts[1]);
+  const sig = b64urlBuf(parts[2]);
+  for (const force of [false, true]) {
+    const keys = await whopKeys(force);
+    const cands = header.kid ? keys.filter((k) => k.kid === header.kid) : keys;
+    for (const jwk of cands) {
+      try {
+        const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+        if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, sig, data)) return String(payload.sub);
+      } catch {}
+    }
+    if (cands.length) break;
+  }
+  return null;
+}
 const MAX_SHOT = 900_000; // ~900 KB data URL per screenshot
 const MAX_TRADES = 20000;
 const enc = new TextEncoder();
@@ -44,6 +90,11 @@ async function newSession(user) {
   return token;
 }
 async function auth(req) {
+  const wt = req.headers.get("x-whop-user-token");
+  if (wt) {
+    const sub = await verifyWhopToken(wt).catch(() => null);
+    if (sub) return { user: "w:" + sub, whop: true, token: null };
+  }
   const h = req.headers.get("authorization") || "";
   const token = h.startsWith("Bearer ") ? h.slice(7) : "";
   if (!token || token.length > 100) return null;
@@ -118,12 +169,39 @@ export default async (req) => {
     const { user } = a;
 
     if (action === "logout") {
-      await sessions().delete(a.token);
+      if (a.token) await sessions().delete(a.token);
       return json({ ok: true });
     }
 
     if (action === "load") {
-      return json({ ok: true, user, trades: await getIndex(user) });
+      return json({ ok: true, user: a.whop ? null : user, whop: !!a.whop, trades: await getIndex(user) });
+    }
+
+    // Move trades from an older username/password journal account into the Whop account
+    if (action === "link") {
+      if (!a.whop) return json({ error: "not_whop" }, 400);
+      const old = normUser(body.user);
+      const rec = validUser(old) ? await users().get(old, { type: "json" }) : null;
+      const ok = rec && safeEq(await hashPw(String(body.password || ""), rec.salt), rec.hash);
+      if (!ok) {
+        await sleep(600);
+        return json({ error: "bad_login" }, 401);
+      }
+      const from = await getIndex(old);
+      const list = await getIndex(user);
+      const byId = new Map(list.map((t) => [t.id, t]));
+      let moved = 0;
+      for (const t of from) {
+        if (byId.has(t.id)) continue;
+        if (t.hasShot) {
+          const sh = await data().get(`s/${old}/${t.id}`);
+          if (sh) await data().set(`s/${user}/${t.id}`, sh);
+        }
+        byId.set(t.id, t);
+        moved++;
+      }
+      await putIndex(user, [...byId.values()]);
+      return json({ ok: true, moved });
     }
 
     if (action === "put" || action === "bulk") {
