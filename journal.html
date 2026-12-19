@@ -224,6 +224,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <p data-t="privacy">Your trades are saved only in this browser on this device. Market Movers can't see them. Use Backup to download a copy, and Restore to move your journal to another device.</p>
   <p data-t="disc">For journaling and education only. Not financial advice. Trading futures and crypto involves substantial risk of loss.</p>
   <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn sm" id="bkBtn" data-t="backup">Download backup</button><button type="button" class="btn sm" id="rsBtn" data-t="restore">Restore backup</button><button type="button" class="btn sm" id="csvBtn" data-t="csv">Export CSV</button><button type="button" class="btn sm danger" id="wipeBtn" data-t="wipe">Delete all trades</button></p>
+  <p id="linkRow" hidden style="margin-top:12px"><button type="button" class="linkbtn" id="linkBtn" data-t="linkQ">Had a journal account before? Move its trades here</button></p>
   <input type="file" id="rsFile" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
  </footer>
 </main>
@@ -303,7 +304,7 @@ restoreQ:'Restore this backup? Trades with the same ID will be replaced, others 
 eqNote:'Cumulative net P&L',calSum:'{n} trading days · {w} green · {l} red',demoNote:'Example trades loaded. Delete them anytime with "Delete all trades".',
 dows:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
 shotBig:'Screenshot saved (compressed).',storageErr:"Couldn't save on this device. Your browser may be in private mode or out of space.",tradesN:'{n} trades',perDay:'per day',
-logout:'Log out',authKicker:'MEMBERS · TRADE JOURNAL',username:'Username',password:'Password',login:'Log in',signup:'Create account',loginSub:'Log in to see your trades on any device.',signupSub:'Pick a username and password. Use them to log in on your phone and computer.',noAcct:"Don't have an account?",haveAcct:'Already have an account?',authNote:"Your trades are saved to your account, so they're there on your phone and computer.",e_bad_login:'Wrong username or password.',e_taken:'That username is taken. Try another one.',e_bad_user:'Username: 3–32 letters, numbers, dots, dashes or underscores.',e_bad_password:'Password needs at least 6 characters.',e_net:"Couldn't reach the server. Check your connection and try again.",e_auth:'Your session ended. Please log in again.',syncing:'Saving…',moved:'Moved {n} trades from this device into your account.',ok:'OK',yesDel:'Delete',
+logout:'Log out',authKicker:'MEMBERS · TRADE JOURNAL',username:'Username',password:'Password',login:'Log in',signup:'Create account',loginSub:'Log in to see your trades on any device.',signupSub:'Pick a username and password. Use them to log in on your phone and computer.',noAcct:"Don't have an account?",haveAcct:'Already have an account?',authNote:"Your trades are saved to your account, so they're there on your phone and computer.",e_bad_login:'Wrong username or password.',e_taken:'That username is taken. Try another one.',e_bad_user:'Username: 3–32 letters, numbers, dots, dashes or underscores.',e_bad_password:'Password needs at least 6 characters.',e_net:"Couldn't reach the server. Check your connection and try again.",e_auth:'Your session ended. Please log in again.',syncing:'Saving…',moved:'Moved {n} trades from this device into your account.',whopAcct:'Whop account',linkQ:'Had a journal account before? Move its trades here',linkTitle:'Move your trades',linkSub:'Log in with your old journal username and password. Its trades move into your Whop journal.',linkGo:'Move trades',linkDone:'Moved {n} trades into your Whop journal.',back:'Back to journal',ok:'OK',yesDel:'Delete',
 crypto:'Crypto (manual P&L)',other:'Other (manual P&L)'},
 es:{journal:'DIARIO DE TRADING',data:'Respaldo',log:'Anotar operación',kicker:'TUS OPERACIONES · GUARDADAS EN TU CUENTA',title:'Anota cada operación.',
 emptyH:'Todavía no hay operaciones.',emptyP:'Anota tu primera operación y tus estadísticas, calendario y curva de capital se arman solos.',demo:'Cargar operaciones de ejemplo',
@@ -326,7 +327,7 @@ restoreQ:'¿Restaurar este respaldo? Las operaciones con el mismo ID se reemplaz
 eqNote:'P&L neto acumulado',calSum:'{n} días operados · {w} en verde · {l} en rojo',demoNote:'Operaciones de ejemplo cargadas. Bórralas cuando quieras con "Borrar todas las operaciones".',
 dows:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],months:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
 shotBig:'Captura guardada (comprimida).',storageErr:'No se pudo guardar en este dispositivo. Puede que estés en modo privado o sin espacio.',tradesN:'{n} operaciones',perDay:'por día',
-logout:'Salir',authKicker:'MIEMBROS · DIARIO DE TRADING',username:'Usuario',password:'Contraseña',login:'Iniciar sesión',signup:'Crear cuenta',loginSub:'Inicia sesión para ver tus operaciones en cualquier dispositivo.',signupSub:'Elige un usuario y una contraseña. Úsalos para entrar desde tu teléfono y tu computadora.',noAcct:'¿No tienes cuenta?',haveAcct:'¿Ya tienes cuenta?',authNote:'Tus operaciones se guardan en tu cuenta, así que las ves en tu teléfono y tu computadora.',e_bad_login:'Usuario o contraseña incorrectos.',e_taken:'Ese usuario ya existe. Prueba otro.',e_bad_user:'Usuario: 3–32 letras, números, puntos, guiones o guiones bajos.',e_bad_password:'La contraseña necesita al menos 6 caracteres.',e_net:'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',e_auth:'Tu sesión terminó. Inicia sesión otra vez.',syncing:'Guardando…',moved:'Se pasaron {n} operaciones de este dispositivo a tu cuenta.',ok:'OK',yesDel:'Borrar',
+logout:'Salir',authKicker:'MIEMBROS · DIARIO DE TRADING',username:'Usuario',password:'Contraseña',login:'Iniciar sesión',signup:'Crear cuenta',loginSub:'Inicia sesión para ver tus operaciones en cualquier dispositivo.',signupSub:'Elige un usuario y una contraseña. Úsalos para entrar desde tu teléfono y tu computadora.',noAcct:'¿No tienes cuenta?',haveAcct:'¿Ya tienes cuenta?',authNote:'Tus operaciones se guardan en tu cuenta, así que las ves en tu teléfono y tu computadora.',e_bad_login:'Usuario o contraseña incorrectos.',e_taken:'Ese usuario ya existe. Prueba otro.',e_bad_user:'Usuario: 3–32 letras, números, puntos, guiones o guiones bajos.',e_bad_password:'La contraseña necesita al menos 6 caracteres.',e_net:'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',e_auth:'Tu sesión terminó. Inicia sesión otra vez.',syncing:'Guardando…',moved:'Se pasaron {n} operaciones de este dispositivo a tu cuenta.',whopAcct:'Cuenta de Whop',linkQ:'¿Tenías una cuenta del diario? Pasa sus operaciones aquí',linkTitle:'Pasa tus operaciones',linkSub:'Inicia sesión con tu usuario y contraseña del diario anterior. Sus operaciones pasan a tu diario de Whop.',linkGo:'Pasar operaciones',linkDone:'Se pasaron {n} operaciones a tu diario de Whop.',back:'Volver al diario',ok:'OK',yesDel:'Borrar',
 crypto:'Cripto (P&L manual)',other:'Otro (P&L manual)'}};
 var LS={};function lsGet(k,d){try{var v=localStorage.getItem('mmj.'+k);return v==null?d:v}catch(e){return LS[k]==null?d:LS[k]}}
 function lsSet(k,v){try{localStorage.setItem('mmj.'+k,v)}catch(e){LS[k]=v}}
@@ -334,11 +335,11 @@ var lang=lsGet('lang',(navigator.language||'en').toLowerCase().indexOf('es')===0
 function t(k){return (T[lang]&&T[lang][k]!=null)?T[lang][k]:(T.en[k]!=null?T.en[k]:k)}
 function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
 /* ---------- storage: Market Movers journal API (Netlify) ---------- */
-var API='/api/journal',TOKEN=lsGet('token',''),USER=lsGet('user','');
+var API='/api/journal',TOKEN=lsGet('token',''),USER=lsGet('user',''),WHOP=false;
 function apiCall(action,body){body=body||{};body.action=action;
  return fetch(API,{method:'POST',headers:Object.assign({'content-type':'application/json'},TOKEN?{authorization:'Bearer '+TOKEN}:{}),body:JSON.stringify(body)})
- .then(function(r){return r.json().catch(function(){return {error:'server'}}).then(function(j){if(r.status===401&&action!=='login'){showAuth('login',t('e_auth'))}if(!r.ok||j.error){var e=new Error(j.error||'server');e.code=j.error||'server';throw e}return j})},function(){var e=new Error('net');e.code='net';throw e})}
-function allTrades(){return apiCall('load').then(function(j){return j.trades||[]})}
+ .then(function(r){return r.json().catch(function(){return {error:'server'}}).then(function(j){if(r.status===401&&action!=='login'&&action!=='link'){showAuth('login',TOKEN?t('e_auth'):'')}if(!r.ok||j.error){var e=new Error(j.error||'server');e.code=j.error||'server';throw e}return j})},function(){var e=new Error('net');e.code='net';throw e})}
+function allTrades(){return apiCall('load').then(function(j){WHOP=!!j.whop;if(j.user)USER=j.user;return j.trades||[]})}
 function putTrades(list){var chunks=[],cur=[],size=0;list.forEach(function(x){var n=JSON.stringify(x).length;if(cur.length&&(cur.length>=100||size+n>3500000)){chunks.push(cur);cur=[];size=0}cur.push(x);size+=n});if(cur.length)chunks.push(cur);
  return chunks.reduce(function(p,c){return p.then(function(){return apiCall('bulk',{trades:c})})},Promise.resolve())}
 function delTrade(id){return apiCall('del',{id:id})}
@@ -576,22 +577,24 @@ $('demoBtn').onclick=function(){
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,120)});
 /* ---------- boot ---------- */
 var authMode='login';
-function setAuthMode(m){authMode=m;var su=m==='signup';$('authTitle').textContent=t(su?'signup':'login');$('authSub').textContent=t(su?'signupSub':'loginSub');
- $('authGo').textContent=t(su?'signup':'login');$('authSwitchQ').textContent=t(su?'haveAcct':'noAcct');$('authSwitch').textContent=t(su?'login':'signup');
+function setAuthMode(m){authMode=m;var su=m==='signup',lk=m==='link';$('authTitle').textContent=t(lk?'linkTitle':su?'signup':'login');$('authSub').textContent=t(lk?'linkSub':su?'signupSub':'loginSub');
+ $('authGo').textContent=t(lk?'linkGo':su?'signup':'login');$('authSwitchQ').textContent=lk?'':t(su?'haveAcct':'noAcct');$('authSwitch').textContent=t(lk?'back':su?'login':'signup');
  $('aPass').setAttribute('autocomplete',su?'new-password':'current-password')}
 function showAuth(m,msg){TOKEN='';lsSet('token','');$('app').hidden=true;$('addBtn').hidden=true;$('who').hidden=true;$('moreBtn').hidden=true;$('authBox').hidden=false;setAuthMode(m||authMode);$('authErr').textContent=msg||'';if($('dlg').open&&$('dlg').close)$('dlg').close()}
-function showApp(){$('authBox').hidden=true;$('app').hidden=false;$('addBtn').hidden=false;$('who').hidden=false;$('moreBtn').hidden=false;$('whoName').textContent='@'+USER}
-function enter(){showApp();return allTrades().then(function(a){trades=a||[];
+function showApp(){$('authBox').hidden=true;$('app').hidden=false;$('addBtn').hidden=false;$('who').hidden=false;$('moreBtn').hidden=false;$('whoName').textContent=WHOP?t('whopAcct'):'@'+USER;$('outBtn').hidden=WHOP;$('linkRow').hidden=!WHOP}
+function enter(){return allTrades().then(function(a){trades=a||[];showApp();
   return oldLocalTrades().then(function(old){var have={};trades.forEach(function(x){have[x.id]=1});var add=old.filter(function(x){return x&&x.id&&x.date&&!have[x.id]});
    if(!add.length){clearOldLocal();return}return putTrades(add).then(allTrades).then(function(a2){trades=a2;clearOldLocal();toast(fmt(t('moved'),{n:add.length}))})})
  }).then(function(){calMonth=null;fillFilters();render()}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})}
-$('authSwitch').onclick=function(){setAuthMode(authMode==='login'?'signup':'login');$('authErr').textContent=''};
+$('authSwitch').onclick=function(){if(authMode==='link'){showApp();return}setAuthMode(authMode==='login'?'signup':'login');$('authErr').textContent=''};
+$('linkBtn').onclick=function(){$('app').hidden=true;$('addBtn').hidden=true;$('authBox').hidden=false;setAuthMode('link');$('authErr').textContent='';$('aUser').focus()};
 $('authForm').addEventListener('submit',function(e){e.preventDefault();var u=$('aUser').value.trim(),p=$('aPass').value;$('authErr').textContent='';$('authGo').disabled=true;
- apiCall(authMode,{user:u,password:p}).then(function(j){TOKEN=j.token;USER=j.user;lsSet('token',TOKEN);lsSet('user',USER);$('aPass').value='';return enter()})
+ (authMode==='link'?apiCall('link',{user:u,password:p}).then(function(j){$('aPass').value='';toast(fmt(t('linkDone'),{n:j.moved||0}));return enter()}):
+ apiCall(authMode,{user:u,password:p}).then(function(j){TOKEN=j.token;USER=j.user;lsSet('token',TOKEN);lsSet('user',USER);$('aPass').value='';return enter()}))
  .catch(function(err){$('authErr').textContent=t('e_'+err.code)!=='e_'+err.code?t('e_'+err.code):t('e_net')}).then(function(){$('authGo').disabled=false})});
 $('outBtn').onclick=function(){apiCall('logout').catch(function(){}).then(function(){trades=[];USER='';lsSet('user','');showAuth('login')})};
 applyLang();setAuthMode('login');
-if(TOKEN){enter()}else{showAuth('login')}
+enter()
 })();
 </script>
 </body>
