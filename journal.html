@@ -14,12 +14,13 @@
 :root{--bg:#0C0D0B;--card:#121310;--line:rgba(240,236,224,.12);--text:#F0ECE0;--mute:#A9A596;--dim:#7E7A6E;--gold:#E3B04B;--ink:#14120C;--loss:#D9644A;--lossbg:rgba(217,100,74,.14);--winbg:rgba(227,176,75,.16);
 --mono:'JetBrains Mono',ui-monospace,monospace;--head:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--text)}
 .wrap{max-width:1320px;margin:0 auto;padding:0 24px}
 header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,13,11,.94);backdrop-filter:blur(8px);z-index:20}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;flex-wrap:wrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .mm{width:36px;height:36px;border-radius:4px;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:800;font-size:14px;letter-spacing:-.04em}
 .brand b{font-family:var(--head);font-weight:800;font-size:20px;letter-spacing:-.02em}
@@ -110,6 +111,15 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .shot button{position:absolute;top:6px;right:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:600;padding:10px 16px;border-radius:4px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.auth{max-width:420px;margin:56px auto 80px}
+.auth .card{padding:26px}
+.auth form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.auth .f{grid-column:auto}
+.auth .err{color:var(--loss);font-size:13px;min-height:18px;margin:0}
+.linkbtn{background:none;border:0;color:var(--gold);cursor:pointer;padding:0;font-weight:600;text-decoration:underline}
+.who{font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.sync{font-family:var(--mono);font-size:11px;color:var(--dim)}
+#ask .mbody{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:640px){
  .wrap{padding:0 14px}
@@ -131,12 +141,29 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  <a class="brand" href="index.html" aria-label="Market Movers home"><span class="mm" aria-hidden="true">MM</span><span class="nm"><b>Market Movers</b><span class="sub" data-t="journal">TRADE JOURNAL</span></span></a>
  <div class="actions">
   <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
-  <button type="button" class="btn hide-sm" id="moreBtn" data-t="data">Backup</button>
-  <button type="button" class="btn gold" id="addBtn">+ <span data-t="log">Log trade</span></button>
+  <span class="who" id="who" hidden><span id="whoName"></span><button type="button" class="btn sm" id="outBtn" data-t="logout">Log out</button></span>
+  <button type="button" class="btn hide-sm" id="moreBtn" data-t="data" hidden>Backup</button>
+  <button type="button" class="btn gold" id="addBtn" hidden>+ <span data-t="log">Log trade</span></button>
  </div>
 </div></header>
 
-<main class="wrap">
+<section class="wrap auth" id="authBox" hidden>
+ <div class="card">
+  <p class="k" data-t="authKicker">MEMBERS · TRADE JOURNAL</p>
+  <h1 id="authTitle" style="font-size:34px">Log in</h1>
+  <p class="note" id="authSub" style="margin:10px 0 0;font-size:14px;color:var(--mute)"></p>
+  <form id="authForm" autocomplete="on">
+   <div class="f"><label for="aUser" data-t="username">Username</label><input id="aUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32"></div>
+   <div class="f"><label for="aPass" data-t="password">Password</label><input id="aPass" name="password" type="password" autocomplete="current-password" required minlength="6"></div>
+   <p class="err" id="authErr" role="alert"></p>
+   <button type="submit" class="btn gold" id="authGo" style="justify-content:center">Log in</button>
+  </form>
+  <p class="note" style="margin:16px 0 0;font-size:14px"><span id="authSwitchQ"></span> <button type="button" class="linkbtn" id="authSwitch"></button></p>
+ </div>
+ <p class="note" data-t="authNote" style="text-align:center;margin-top:14px">Your trades are saved to your account, so they're there on your phone and computer.</p>
+</section>
+
+<main class="wrap" id="app" hidden>
  <section style="padding-top:28px">
   <p class="k" data-t="kicker">YOUR TRADES · SAVED ON THIS DEVICE</p>
   <h1 data-t="title">Journal every trade.</h1>
@@ -241,6 +268,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   </div>
  </form>
 </dialog>
+<dialog id="ask" aria-labelledby="askMsg"><div class="mbody"><p id="askMsg" style="margin:0;line-height:1.6"></p></div><div class="mfoot"><div style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" id="askNo" data-t="cancel">Cancel</button><button type="button" class="btn gold" id="askYes">OK</button></div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -254,10 +282,10 @@ var STRATS=['eval','live','other'];
 var SETUPS=['sweep','reclaim','bos','range','sr','fvg','trend','news','other'];
 var EMOS=['calm','confident','fomo','fear','revenge','bored'];
 /* ---------- i18n ---------- */
-var T={en:{journal:'TRADE JOURNAL',data:'Backup',log:'Log trade',kicker:'YOUR TRADES · SAVED ON THIS DEVICE',title:'Journal every trade.',
+var T={en:{journal:'TRADE JOURNAL',data:'Backup',log:'Log trade',kicker:'YOUR TRADES · SAVED TO YOUR ACCOUNT',title:'Journal every trade.',
 emptyH:'No trades yet.',emptyP:'Log your first trade and your stats, calendar and equity curve build themselves.',demo:'Load example trades',
 equity:'Equity curve',today:'Today',breakdown:'Breakdown',discipline:'Discipline',trades:'Trades',thDate:'Date',thInst:'Inst.',thSide:'Side',thQty:'Qty',thSetup:'Setup',thSession:'Session',thPnl:'Net P&L',
-privacy:"Your trades are saved only in this browser on this device. Market Movers can't see them. Use Backup to download a copy, and Restore to move your journal to another device.",
+privacy:"Your trades are saved to your Market Movers journal account, so they show up on any device you log in from. Only you can see them. Backup downloads a copy (without screenshots).",
 disc:'For journaling and education only. Not financial advice. Trading futures and crypto involves substantial risk of loss.',
 backup:'Download backup',restore:'Restore backup',csv:'Export CSV',wipe:'Delete all trades',newTrade:'Log a trade',editTrade:'Edit trade',date:'Date',time:'Time',account:'Account',instrument:'Instrument',side:'Side',long:'LONG',short:'SHORT',
 qty:'Contracts / size',entry:'Entry',exit:'Exit',stop:'Stop loss',target:'Target (optional)',fees:'Fees ($)',pnlOverride:'Net P&L override ($)',session:'Session',strategy:'Strategy',setup:'Setup',emotion:'How did you feel?',plan:'Followed my plan?',rating:'Rate the execution',
@@ -275,11 +303,12 @@ restoreQ:'Restore this backup? Trades with the same ID will be replaced, others 
 eqNote:'Cumulative net P&L',calSum:'{n} trading days · {w} green · {l} red',demoNote:'Example trades loaded. Delete them anytime with "Delete all trades".',
 dows:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
 shotBig:'Screenshot saved (compressed).',storageErr:"Couldn't save on this device. Your browser may be in private mode or out of space.",tradesN:'{n} trades',perDay:'per day',
+logout:'Log out',authKicker:'MEMBERS · TRADE JOURNAL',username:'Username',password:'Password',login:'Log in',signup:'Create account',loginSub:'Log in to see your trades on any device.',signupSub:'Pick a username and password. Use them to log in on your phone and computer.',noAcct:"Don't have an account?",haveAcct:'Already have an account?',authNote:"Your trades are saved to your account, so they're there on your phone and computer.",e_bad_login:'Wrong username or password.',e_taken:'That username is taken. Try another one.',e_bad_user:'Username: 3–32 letters, numbers, dots, dashes or underscores.',e_bad_password:'Password needs at least 6 characters.',e_net:"Couldn't reach the server. Check your connection and try again.",e_auth:'Your session ended. Please log in again.',syncing:'Saving…',moved:'Moved {n} trades from this device into your account.',ok:'OK',yesDel:'Delete',
 crypto:'Crypto (manual P&L)',other:'Other (manual P&L)'},
-es:{journal:'DIARIO DE TRADING',data:'Respaldo',log:'Anotar operación',kicker:'TUS OPERACIONES · GUARDADAS EN ESTE DISPOSITIVO',title:'Anota cada operación.',
+es:{journal:'DIARIO DE TRADING',data:'Respaldo',log:'Anotar operación',kicker:'TUS OPERACIONES · GUARDADAS EN TU CUENTA',title:'Anota cada operación.',
 emptyH:'Todavía no hay operaciones.',emptyP:'Anota tu primera operación y tus estadísticas, calendario y curva de capital se arman solos.',demo:'Cargar operaciones de ejemplo',
 equity:'Curva de capital',today:'Hoy',breakdown:'Desglose',discipline:'Disciplina',trades:'Operaciones',thDate:'Fecha',thInst:'Instr.',thSide:'Lado',thQty:'Cant.',thSetup:'Setup',thSession:'Sesión',thPnl:'P&L neto',
-privacy:'Tus operaciones se guardan solo en este navegador de este dispositivo. Market Movers no puede verlas. Usa Respaldo para descargar una copia y Restaurar para pasar tu diario a otro dispositivo.',
+privacy:'Tus operaciones se guardan en tu cuenta del diario de Market Movers, así que aparecen en cualquier dispositivo donde inicies sesión. Solo tú puedes verlas. Respaldo descarga una copia (sin capturas).',
 disc:'Solo para llevar diario y educación. No es asesoría financiera. Operar futuros y cripto conlleva un riesgo sustancial de pérdida.',
 backup:'Descargar respaldo',restore:'Restaurar respaldo',csv:'Exportar CSV',wipe:'Borrar todas las operaciones',newTrade:'Anotar operación',editTrade:'Editar operación',date:'Fecha',time:'Hora',account:'Cuenta',instrument:'Instrumento',side:'Lado',long:'COMPRA',short:'VENTA',
 qty:'Contratos / tamaño',entry:'Entrada',exit:'Salida',stop:'Stop loss',target:'Objetivo (opcional)',fees:'Comisiones ($)',pnlOverride:'P&L neto manual ($)',session:'Sesión',strategy:'Estrategia',setup:'Setup',emotion:'¿Cómo te sentiste?',plan:'¿Seguiste tu plan?',rating:'Califica la ejecución',
@@ -297,20 +326,32 @@ restoreQ:'¿Restaurar este respaldo? Las operaciones con el mismo ID se reemplaz
 eqNote:'P&L neto acumulado',calSum:'{n} días operados · {w} en verde · {l} en rojo',demoNote:'Operaciones de ejemplo cargadas. Bórralas cuando quieras con "Borrar todas las operaciones".',
 dows:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],months:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
 shotBig:'Captura guardada (comprimida).',storageErr:'No se pudo guardar en este dispositivo. Puede que estés en modo privado o sin espacio.',tradesN:'{n} operaciones',perDay:'por día',
+logout:'Salir',authKicker:'MIEMBROS · DIARIO DE TRADING',username:'Usuario',password:'Contraseña',login:'Iniciar sesión',signup:'Crear cuenta',loginSub:'Inicia sesión para ver tus operaciones en cualquier dispositivo.',signupSub:'Elige un usuario y una contraseña. Úsalos para entrar desde tu teléfono y tu computadora.',noAcct:'¿No tienes cuenta?',haveAcct:'¿Ya tienes cuenta?',authNote:'Tus operaciones se guardan en tu cuenta, así que las ves en tu teléfono y tu computadora.',e_bad_login:'Usuario o contraseña incorrectos.',e_taken:'Ese usuario ya existe. Prueba otro.',e_bad_user:'Usuario: 3–32 letras, números, puntos, guiones o guiones bajos.',e_bad_password:'La contraseña necesita al menos 6 caracteres.',e_net:'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',e_auth:'Tu sesión terminó. Inicia sesión otra vez.',syncing:'Guardando…',moved:'Se pasaron {n} operaciones de este dispositivo a tu cuenta.',ok:'OK',yesDel:'Borrar',
 crypto:'Cripto (P&L manual)',other:'Otro (P&L manual)'}};
 var LS={};function lsGet(k,d){try{var v=localStorage.getItem('mmj.'+k);return v==null?d:v}catch(e){return LS[k]==null?d:LS[k]}}
 function lsSet(k,v){try{localStorage.setItem('mmj.'+k,v)}catch(e){LS[k]=v}}
 var lang=lsGet('lang',(navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en');
 function t(k){return (T[lang]&&T[lang][k]!=null)?T[lang][k]:(T.en[k]!=null?T.en[k]:k)}
 function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
-/* ---------- storage: IndexedDB, falls back to localStorage ---------- */
-var DB=null,MEM=[];
-function openDB(){return new Promise(function(res){try{var r=indexedDB.open('mm-journal',1);r.onupgradeneeded=function(){r.result.createObjectStore('trades',{keyPath:'id'})};r.onsuccess=function(){DB=r.result;res()};r.onerror=function(){res()}}catch(e){res()}})}
-function allTrades(){return new Promise(function(res){if(!DB){try{res(JSON.parse(lsGet('trades','[]')))}catch(e){res(MEM)}return}var q=DB.transaction('trades').objectStore('trades').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}
-function putTrades(list){return new Promise(function(res,rej){if(!DB){try{var cur=JSON.parse(lsGet('trades','[]'));var m={};cur.forEach(function(x){m[x.id]=x});list.forEach(function(x){m[x.id]=x});var arr=Object.keys(m).map(function(k){return m[k]});localStorage.setItem('mmj.trades',JSON.stringify(arr));MEM=arr;res()}catch(e){rej(e)}return}
- var tx=DB.transaction('trades','readwrite'),st=tx.objectStore('trades');list.forEach(function(x){st.put(x)});tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};tx.onabort=function(){rej(tx.error)}})}
-function delTrade(id){return new Promise(function(res){if(!DB){try{var cur=JSON.parse(lsGet('trades','[]')).filter(function(x){return x.id!==id});localStorage.setItem('mmj.trades',JSON.stringify(cur))}catch(e){}res();return}var tx=DB.transaction('trades','readwrite');tx.objectStore('trades').delete(id);tx.oncomplete=function(){res()};tx.onerror=function(){res()}})}
-function wipeAll(){return new Promise(function(res){if(!DB){try{localStorage.removeItem('mmj.trades')}catch(e){}res();return}var tx=DB.transaction('trades','readwrite');tx.objectStore('trades').clear();tx.oncomplete=function(){res()}})}
+/* ---------- storage: Market Movers journal API (Netlify) ---------- */
+var API='/api/journal',TOKEN=lsGet('token',''),USER=lsGet('user','');
+function apiCall(action,body){body=body||{};body.action=action;
+ return fetch(API,{method:'POST',headers:Object.assign({'content-type':'application/json'},TOKEN?{authorization:'Bearer '+TOKEN}:{}),body:JSON.stringify(body)})
+ .then(function(r){return r.json().catch(function(){return {error:'server'}}).then(function(j){if(r.status===401&&action!=='login'){showAuth('login',t('e_auth'))}if(!r.ok||j.error){var e=new Error(j.error||'server');e.code=j.error||'server';throw e}return j})},function(){var e=new Error('net');e.code='net';throw e})}
+function allTrades(){return apiCall('load').then(function(j){return j.trades||[]})}
+function putTrades(list){var chunks=[],cur=[],size=0;list.forEach(function(x){var n=JSON.stringify(x).length;if(cur.length&&(cur.length>=100||size+n>3500000)){chunks.push(cur);cur=[];size=0}cur.push(x);size+=n});if(cur.length)chunks.push(cur);
+ return chunks.reduce(function(p,c){return p.then(function(){return apiCall('bulk',{trades:c})})},Promise.resolve())}
+function delTrade(id){return apiCall('del',{id:id})}
+function wipeAll(){return apiCall('wipe')}
+function getShot(id){return apiCall('shot',{id:id}).then(function(j){return j.shot})}
+/* old on-device journal (before accounts): read once so members don't lose trades */
+function oldLocalTrades(){return new Promise(function(res){var fromLS=[];try{fromLS=JSON.parse(localStorage.getItem('mmj.trades')||'[]')}catch(e){}
+ try{var r=indexedDB.open('mm-journal',1);r.onupgradeneeded=function(){r.result.createObjectStore('trades',{keyPath:'id'})};r.onerror=function(){res(fromLS)};
+  r.onsuccess=function(){try{var q=r.result.transaction('trades').objectStore('trades').getAll();q.onsuccess=function(){res((q.result||[]).concat(fromLS))};q.onerror=function(){res(fromLS)}}catch(e){res(fromLS)}}}catch(e){res(fromLS)}})}
+function clearOldLocal(){try{localStorage.removeItem('mmj.trades')}catch(e){}try{var r=indexedDB.open('mm-journal',1);r.onsuccess=function(){try{r.result.transaction('trades','readwrite').objectStore('trades').clear()}catch(e){}}}catch(e){}}
+function ask(msg,yes){return new Promise(function(res){var d=$('ask');$('askMsg').textContent=msg;$('askYes').textContent=yes||t('ok');
+ var done=function(v){$('askYes').onclick=$('askNo').onclick=null;if(d.close)d.close();else d.removeAttribute('open');res(v)};
+ $('askYes').onclick=function(){done(true)};$('askNo').onclick=function(){done(false)};if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')})}
 /* ---------- math ---------- */
 function num(v){if(v===''||v==null)return null;var n=Number(v);return isFinite(n)?n:null}
 function calc(tr){
@@ -347,7 +388,7 @@ function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-t]').forEach(function(el){el.textContent=t(el.getAttribute('data-t'))});
  document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang)});
- fillFilters();buildChips();render();
+ fillFilters();buildChips();render();if(typeof setAuthMode==='function')setAuthMode(authMode);
 }
 function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>'}
 function fillFilters(){
@@ -441,7 +482,7 @@ function drawTable(list){
  var rows=list.slice().reverse();
  $('tCount').textContent=fmt(t('tradesN'),{n:list.length});
  $('tbody').innerHTML=rows.length?rows.map(function(x){var c=calc(x);var d=parseD(x.date);
-  return '<tr class="tr" data-id="'+esc(x.id)+'" tabindex="0"><td>'+esc(d.toLocaleDateString(lang==='es'?'es':'en-US',{month:'short',day:'numeric'}))+(x.time?' <span class="note tm">'+esc(x.time)+'</span>':'')+(x.shot?' <span title="screenshot" aria-label="screenshot">▣</span>':'')+'</td><td>'+esc(x.inst)+'</td><td><span class="pill '+(x.side==='short'?'short':'long')+'">'+esc(t(x.side==='short'?'short':'long'))+'</span></td><td class="hide-sm">'+esc(x.qty||'')+'</td><td class="hide-sm">'+esc((x.setups||[]).map(function(s){return t('su_'+s)}).join(', '))+'</td><td class="hide-sm">'+esc(x.session?t('s_'+x.session):'')+'</td><td class="r '+(c.r==null?'':(c.r>=0?'pos':'neg'))+'">'+(c.r==null?'—':(c.r>=0?'+':'')+c.r.toFixed(2))+'</td><td class="r '+(c.net==null?'':(c.net>=0?'pos':'neg'))+'">'+money(c.net,true)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="note">'+esc(t('noData'))+'</td></tr>';
+  return '<tr class="tr" data-id="'+esc(x.id)+'" tabindex="0"><td>'+esc(d.toLocaleDateString(lang==='es'?'es':'en-US',{month:'short',day:'numeric'}))+(x.time?' <span class="note tm">'+esc(x.time)+'</span>':'')+((x.hasShot||x.shot)?' <span title="screenshot" aria-label="screenshot">▣</span>':'')+'</td><td>'+esc(x.inst)+'</td><td><span class="pill '+(x.side==='short'?'short':'long')+'">'+esc(t(x.side==='short'?'short':'long'))+'</span></td><td class="hide-sm">'+esc(x.qty||'')+'</td><td class="hide-sm">'+esc((x.setups||[]).map(function(s){return t('su_'+s)}).join(', '))+'</td><td class="hide-sm">'+esc(x.session?t('s_'+x.session):'')+'</td><td class="r '+(c.r==null?'':(c.r>=0?'pos':'neg'))+'">'+(c.r==null?'—':(c.r>=0?'+':'')+c.r.toFixed(2))+'</td><td class="r '+(c.net==null?'':(c.net>=0?'pos':'neg'))+'">'+money(c.net,true)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="note">'+esc(t('noData'))+'</td></tr>';
 }
 /* ---------- form ---------- */
 function chips(el,items,prefix,key,multi){
@@ -455,7 +496,7 @@ function buildChips(){
  $('stars').onclick=function(e){var b=e.target.closest('button');if(!b)return;var n=+b.getAttribute('data-n');form.rating=form.rating===n?0:n;buildChips()};
  document.querySelectorAll('[data-side]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-side')===form.side)});
  $('shotBox').innerHTML=form.shot?'<div class="shot"><img src="'+form.shot+'" alt=""><button type="button" class="btn sm" id="rmShot">'+esc(t('remove'))+'</button></div>':'';
- if(form.shot)$('rmShot').onclick=function(){form.shot=null;buildChips()};
+ if(form.shot)$('rmShot').onclick=function(){form.shot=null;form.shotChanged=true;buildChips()};
  updCalc();
 }
 var FIELDS={iDate:'date',iTime:'time',iAcct:'acct',iInst:'inst',iQty:'qty',iEntry:'entry',iExit:'exit',iStop:'stop',iTarget:'target',iFees:'fees',iPnl:'pnl',iNotes:'notes'};
@@ -474,6 +515,7 @@ function openForm(x){
  var last=trades.slice().sort(function(a,b){return (b.date+(b.time||'')).localeCompare(a.date+(a.time||''))})[0];
  form=x?JSON.parse(JSON.stringify(x)):{date:ymd(new Date()),time:'',acct:last?last.acct:'',inst:last?last.inst:'NQ',side:'long',qty:last?last.qty:1,fees:0,session:last?last.session:null,strat:last?last.strat:null,setups:[],emo:null,plan:null,rating:0,shot:null};
  $('dlgTitle').textContent=t(x?'editTrade':'newTrade');$('delBtn').style.visibility=x?'visible':'hidden';
+ form.shotChanged=false;if(x&&x.hasShot&&!form.shot){getShot(x.id).then(function(sh){if(editing===x.id&&!form.shotChanged){form.shot=sh;buildChips()}}).catch(function(){})}
  writeForm();buildChips();
  if(typeof $('dlg').showModal==='function')$('dlg').showModal();else $('dlg').setAttribute('open','');
  setTimeout(function(){$(x?'iExit':'iEntry').focus()},50);
@@ -485,16 +527,18 @@ $('addBtn').onclick=$('addBtn2').onclick=function(){openForm(null)};
 $('xBtn').onclick=$('cancelBtn').onclick=closeForm;
 document.querySelectorAll('[data-side]').forEach(function(b){b.onclick=function(){form.side=b.getAttribute('data-side');buildChips()}});
 Object.keys(FIELDS).forEach(function(id){$(id).addEventListener('input',updCalc)});
-$('iShot').onchange=function(e){var f=e.target.files[0];if(!f)return;compress(f).then(function(d){form.shot=d;buildChips();toast(t('shotBig'))});e.target.value=''};
+$('iShot').onchange=function(e){var f=e.target.files[0];if(!f)return;compress(f).then(function(d){form.shot=d;form.shotChanged=true;buildChips();toast(t('shotBig'))});e.target.value=''};
 $('form').addEventListener('submit',function(e){e.preventDefault();readForm();
  if(!form.date){toast(t('needDate'));$('iDate').focus();return}
  if(calc(form).net==null){toast(t('needPnl'));$('iEntry').focus();return}
- var rec={};['date','time','acct','inst','side','qty','entry','exit','stop','target','fees','pnl','session','strat','setups','emo','plan','rating','notes','shot'].forEach(function(k){rec[k]=form[k]==null?null:form[k]});
+ var rec={};['date','time','acct','inst','side','qty','entry','exit','stop','target','fees','pnl','session','strat','setups','emo','plan','rating','notes'].forEach(function(k){rec[k]=form[k]==null?null:form[k]});
  rec.acct=(rec.acct||'').trim();rec.id=editing||uid();rec.updated=Date.now();if(!editing)rec.created=Date.now();else{var old=trades.filter(function(x){return x.id===editing})[0];rec.created=old&&old.created||Date.now()}
- putTrades([rec]).then(function(){var i=trades.findIndex(function(x){return x.id===rec.id});if(i>=0)trades[i]=rec;else trades.push(rec);
-  calMonth=new Date(parseD(rec.date).getFullYear(),parseD(rec.date).getMonth(),1);closeForm();fillFilters();render();toast(t('saved'))}).catch(function(){toast(t('storageErr'))});
+ var send=Object.assign({},rec),old0=editing&&trades.filter(function(x){return x.id===editing})[0];if(form.shotChanged||!editing)send.shot=form.shot||null;
+ rec.hasShot=form.shotChanged||!editing?!!form.shot:!!(old0&&old0.hasShot);$('saveBtn').disabled=true;$('saveBtn').textContent=t('syncing');
+ apiCall('put',{trade:send}).then(function(){$('saveBtn').disabled=false;$('saveBtn').textContent=t('save');var i=trades.findIndex(function(x){return x.id===rec.id});if(i>=0)trades[i]=rec;else trades.push(rec);
+  calMonth=new Date(parseD(rec.date).getFullYear(),parseD(rec.date).getMonth(),1);closeForm();fillFilters();render();toast(t('saved'))}).catch(function(e){$('saveBtn').disabled=false;$('saveBtn').textContent=t('save');if(e.code!=='auth')toast(e.code==='net'?t('e_net'):t('storageErr'))});
 });
-$('delBtn').onclick=function(){if(!editing||!confirm(t('delQ')))return;var id=editing;delTrade(id).then(function(){trades=trades.filter(function(x){return x.id!==id});closeForm();fillFilters();render();toast(t('deleted'))})};
+$('delBtn').onclick=function(){if(!editing)return;var id=editing;ask(t('delQ'),t('yesDel')).then(function(ok){if(!ok)return;delTrade(id).then(function(){trades=trades.filter(function(x){return x.id!==id});closeForm();fillFilters();render();toast(t('deleted'))}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})})};
 $('tbody').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(!tr)return;openForm(trades.filter(function(x){return x.id===tr.getAttribute('data-id')})[0])});
 $('tbody').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)tr.click()}});
 ['fAcct','fRange','fInst'].forEach(function(id){$(id).onchange=function(){if(id==='fRange')lsSet('range',$(id).value);calMonth=null;render()}});
@@ -510,13 +554,13 @@ document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(
 function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 $('bkBtn').onclick=$('moreBtn').onclick=function(){download('market-movers-journal-'+ymd(new Date())+'.json',JSON.stringify({app:'market-movers-journal',version:1,exported:new Date().toISOString(),trades:trades},null,1),'application/json')};
 $('rsBtn').onclick=function(){$('rsFile').click()};
-$('rsFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(!d||d.app!=='market-movers-journal'||!Array.isArray(d.trades))throw 0;if(!confirm(t('restoreQ')))return;
- putTrades(d.trades).then(allTrades).then(function(a){trades=a;calMonth=null;fillFilters();render();toast(t('restored'))})}catch(_){alert(t('badFile'))}};fr.readAsText(f);e.target.value=''};
+$('rsFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(!d||d.app!=='market-movers-journal'||!Array.isArray(d.trades))throw 0;ask(t('restoreQ')).then(function(ok){if(!ok)return;
+ putTrades(d.trades).then(allTrades).then(function(a){trades=a;calMonth=null;fillFilters();render();toast(t('restored'))}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})})}catch(_){toast(t('badFile'))}};fr.readAsText(f);e.target.value=''};
 $('csvBtn').onclick=function(){var H=['date','time','account','instrument','side','qty','entry','exit','stop','target','fees','net_pnl','r','session','strategy','setups','feeling','followed_plan','rating','notes'];
  var q=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  var rows=filtered().map(function(x){var c=calc(x);return [x.date,x.time,x.acct,x.inst,x.side,x.qty,x.entry,x.exit,x.stop,x.target,x.fees,c.net==null?'':c.net.toFixed(2),c.r==null?'':c.r.toFixed(2),x.session,x.strat,(x.setups||[]).join('|'),x.emo,x.plan==null?'':(x.plan?'yes':'no'),x.rating,x.notes].map(q).join(',')});
  download('market-movers-trades-'+ymd(new Date())+'.csv',H.join(',')+'\n'+rows.join('\n'),'text/csv')};
-$('wipeBtn').onclick=function(){if(!confirm(t('wipeQ')))return;wipeAll().then(function(){trades=[];calMonth=null;fillFilters();render()})};
+$('wipeBtn').onclick=function(){ask(t('wipeQ'),t('yesDel')).then(function(ok){if(!ok)return;wipeAll().then(function(){trades=[];calMonth=null;fillFilters();render()}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})})};
 $('demoBtn').onclick=function(){
  var d=new Date(),out=[],seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
  var base=21480;
@@ -527,11 +571,27 @@ $('demoBtn').onclick=function(){
    var emo=win?(rnd()<0.6?'calm':'confident'):['calm','fomo','fear','revenge','calm'][Math.floor(rnd()*5)],plan=!(emo==='fomo'||emo==='revenge')&&rnd()<0.9;
    var sess=rnd()<0.7?'ny':(rnd()<0.6?'london':'asia');
    out.push({id:'demo'+i+'_'+j,date:ymd(day),time:sess==='ny'?'09:'+(35+j*7):(sess==='london'?'03:'+(10+j*9):'19:'+(20+j*6)),acct:rnd()<0.65?'Eval 1':'Live',inst:inst,side:side,qty:qty,entry:e,exit:x,stop:st,target:null,fees:inst==='NQ'?4.2:(qty*0.74).toFixed(2),pnl:null,session:sess,strat:rnd()<0.6?'eval':'live',setups:[['sweep','reclaim','bos','range','sr','trend'][Math.floor(rnd()*6)]],emo:emo,plan:plan,rating:plan?(3+Math.floor(rnd()*3)):(1+Math.floor(rnd()*2)),notes:'',shot:null,created:Date.now(),updated:Date.now()})}}
- putTrades(out).then(allTrades).then(function(a){trades=a;calMonth=null;fillFilters();render();toast(t('demoNote'))});
+ putTrades(out).then(allTrades).then(function(a){trades=a;calMonth=null;fillFilters();render();toast(t('demoNote'))}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))});
 };
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,120)});
 /* ---------- boot ---------- */
-openDB().then(allTrades).then(function(a){trades=a||[];applyLang()});
+var authMode='login';
+function setAuthMode(m){authMode=m;var su=m==='signup';$('authTitle').textContent=t(su?'signup':'login');$('authSub').textContent=t(su?'signupSub':'loginSub');
+ $('authGo').textContent=t(su?'signup':'login');$('authSwitchQ').textContent=t(su?'haveAcct':'noAcct');$('authSwitch').textContent=t(su?'login':'signup');
+ $('aPass').setAttribute('autocomplete',su?'new-password':'current-password')}
+function showAuth(m,msg){TOKEN='';lsSet('token','');$('app').hidden=true;$('addBtn').hidden=true;$('who').hidden=true;$('moreBtn').hidden=true;$('authBox').hidden=false;setAuthMode(m||authMode);$('authErr').textContent=msg||'';if($('dlg').open&&$('dlg').close)$('dlg').close()}
+function showApp(){$('authBox').hidden=true;$('app').hidden=false;$('addBtn').hidden=false;$('who').hidden=false;$('moreBtn').hidden=false;$('whoName').textContent='@'+USER}
+function enter(){showApp();return allTrades().then(function(a){trades=a||[];
+  return oldLocalTrades().then(function(old){var have={};trades.forEach(function(x){have[x.id]=1});var add=old.filter(function(x){return x&&x.id&&x.date&&!have[x.id]});
+   if(!add.length){clearOldLocal();return}return putTrades(add).then(allTrades).then(function(a2){trades=a2;clearOldLocal();toast(fmt(t('moved'),{n:add.length}))})})
+ }).then(function(){calMonth=null;fillFilters();render()}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})}
+$('authSwitch').onclick=function(){setAuthMode(authMode==='login'?'signup':'login');$('authErr').textContent=''};
+$('authForm').addEventListener('submit',function(e){e.preventDefault();var u=$('aUser').value.trim(),p=$('aPass').value;$('authErr').textContent='';$('authGo').disabled=true;
+ apiCall(authMode,{user:u,password:p}).then(function(j){TOKEN=j.token;USER=j.user;lsSet('token',TOKEN);lsSet('user',USER);$('aPass').value='';return enter()})
+ .catch(function(err){$('authErr').textContent=t('e_'+err.code)!=='e_'+err.code?t('e_'+err.code):t('e_net')}).then(function(){$('authGo').disabled=false})});
+$('outBtn').onclick=function(){apiCall('logout').catch(function(){}).then(function(){trades=[];USER='';lsSet('user','');showAuth('login')})};
+applyLang();setAuthMode('login');
+if(TOKEN){enter()}else{showAuth('login')}
 })();
 </script>
 </body>
