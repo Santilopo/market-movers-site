@@ -67,6 +67,24 @@ canvas{display:block;width:100%}
 .cal .d.loss{background:var(--lossbg);border-color:rgba(217,100,74,.45);cursor:pointer}
 .cal .d.flat{cursor:pointer}
 .cal .d.today{outline:1px solid var(--text)}
+.cal .d.sel{outline:2px solid var(--gold);outline-offset:-1px}
+tr.tr.open td{background:rgba(227,176,75,.06)}
+tr.det td{white-space:normal;background:#0E0F0C;padding:14px 12px 18px;border-bottom:1px solid var(--line)}
+.dv{display:flex;flex-direction:column;gap:10px}
+.dv .tags{display:flex;flex-wrap:wrap;gap:6px}
+.dv .tag{font-family:var(--mono);font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:3px 7px}
+.dv .tag.g{color:var(--gold);border-color:rgba(227,176,75,.45)}
+.dv .tag.r{color:var(--loss);border-color:rgba(217,100,74,.45)}
+.dv .lv{font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
+.dv .lv b{color:var(--text);font-weight:500}
+.dv .tn{white-space:pre-wrap;line-height:1.65;font-size:14px;color:var(--text);margin:0;max-width:900px}
+.dv .tn.empty{color:var(--dim);font-style:italic}
+.dv img{max-width:min(100%,640px);border-radius:6px;border:1px solid var(--line);display:block}
+.dayview{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:14px}
+.dayview .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dayview .dh h3{font-family:var(--head);font-weight:800;font-size:18px;margin:0;letter-spacing:-.02em}
+.dayview .it{border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#0E0F0C}
+.dayview .ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;align-items:center}
 .bars .row{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .bars .row:first-child{border-top:0}
 .bars .track{height:10px;background:#0E0F0C;border-radius:2px;position:relative;overflow:hidden}
@@ -194,6 +212,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     </div>
     <div class="cal" id="cal"></div>
     <p class="note" id="calSum" style="margin:10px 0 0"></p>
+    <div id="dayView" class="dayview" hidden></div>
    </div>
   </section>
 
@@ -212,7 +231,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   </section>
 
   <section class="card" style="margin-top:16px">
-   <div class="cardhead"><h2 data-t="trades">Trades</h2><span class="note" id="tCount"></span></div>
+   <div class="cardhead"><h2 data-t="trades">Trades</h2><div style="display:flex;gap:12px;align-items:center"><span class="note" id="tCount"></span><button type="button" class="btn sm" id="notesAll">Show all notes</button></div></div>
    <div class="tablewrap"><table>
     <thead><tr><th data-t="thDate">Date</th><th data-t="thInst">Inst.</th><th data-t="thSide">Side</th><th class="hide-sm" data-t="thQty">Qty</th><th class="hide-sm" data-t="thSetup">Setup</th><th class="hide-sm" data-t="thSession">Session</th><th style="text-align:right">R</th><th style="text-align:right" data-t="thPnl">Net P&amp;L</th></tr></thead>
     <tbody id="tbody"></tbody>
@@ -298,7 +317,7 @@ e_calm:'Calm',e_confident:'Confident',e_fomo:'FOMO',e_fear:'Fear',e_revenge:'Rev
 st_net:'Net P&L',st_win:'Win rate',st_pf:'Profit factor',st_avgR:'Avg R',st_exp:'Expectancy',st_avgwl:'Avg win / loss',st_dd:'Max drawdown',st_trades:'Trades',
 wins:'wins',losses:'losses',perTrade:'per trade',fromPeak:'from peak',days:'trading days',bd_setup:'Setup',bd_inst:'Instrument',bd_session:'Session',bd_day:'Weekday',bd_emo:'Feeling',bd_strat:'Strategy',
 planY:'Followed plan',planN:'Broke plan',noStop:'Add a stop loss to track R.',pnlAuto:'P&L',risk:'Risk',rr:'R',points:'pts',
-discNote:'Trades where you broke your plan vs. followed it. This is usually where the money leaks.',noData:'No trades in this view.',
+discNote:'Trades where you broke your plan vs. followed it. This is usually where the money leaks.',noData:'No trades in this view.',showNotes:'Show all notes',hideNotes:'Hide notes',noNotes:'No notes yet. Tap Edit to add why you took it.',edit:'Edit',tapHint:'Tap a trade or a day to see its notes.',discEmpty:'Mark "Followed my plan?" and how you felt on your trades to fill this card.',risk2:'Risk',stars:'Execution',planYes:'Followed plan',planNo:'Broke plan',
 saved:'Trade saved',deleted:'Trade deleted',restored:'Backup restored',wipeQ:'Delete ALL your trades? This cannot be undone. Download a backup first if you want to keep them.',delQ:'Delete this trade?',
 restoreQ:'Restore this backup? Trades with the same ID will be replaced, others are added.',badFile:"That file isn't a Market Movers journal backup.",needDate:'Pick a date.',needPnl:'Enter entry and exit prices, or a Net P&L.',
 eqNote:'Cumulative net P&L',calSum:'{n} trading days · {w} green · {l} red',demoNote:'Example trades loaded. Delete them anytime with "Delete all trades".',
@@ -321,7 +340,7 @@ e_calm:'Tranquilo',e_confident:'Seguro',e_fomo:'FOMO',e_fear:'Miedo',e_revenge:'
 st_net:'P&L neto',st_win:'% de acierto',st_pf:'Factor de beneficio',st_avgR:'R promedio',st_exp:'Expectativa',st_avgwl:'Gan. / pérd. promedio',st_dd:'Drawdown máx.',st_trades:'Operaciones',
 wins:'ganadoras',losses:'perdedoras',perTrade:'por operación',fromPeak:'desde el pico',days:'días operados',bd_setup:'Setup',bd_inst:'Instrumento',bd_session:'Sesión',bd_day:'Día',bd_emo:'Emoción',bd_strat:'Estrategia',
 planY:'Siguió el plan',planN:'Rompió el plan',noStop:'Agrega un stop loss para medir R.',pnlAuto:'P&L',risk:'Riesgo',rr:'R',points:'pts',
-discNote:'Operaciones donde rompiste tu plan vs. donde lo seguiste. Normalmente ahí se va el dinero.',noData:'No hay operaciones en esta vista.',
+discNote:'Operaciones donde rompiste tu plan vs. donde lo seguiste. Normalmente ahí se va el dinero.',noData:'No hay operaciones en esta vista.',showNotes:'Ver todas las notas',hideNotes:'Ocultar notas',noNotes:'Sin notas todavía. Toca Editar para escribir por qué la tomaste.',edit:'Editar',tapHint:'Toca una operación o un día para ver sus notas.',discEmpty:'Marca "¿Seguiste tu plan?" y cómo te sentiste en tus operaciones para llenar esta tarjeta.',risk2:'Riesgo',stars:'Ejecución',planYes:'Siguió el plan',planNo:'Rompió el plan',
 saved:'Operación guardada',deleted:'Operación borrada',restored:'Respaldo restaurado',wipeQ:'¿Borrar TODAS tus operaciones? No se puede deshacer. Descarga un respaldo antes si quieres guardarlas.',delQ:'¿Borrar esta operación?',
 restoreQ:'¿Restaurar este respaldo? Las operaciones con el mismo ID se reemplazan y las demás se agregan.',badFile:'Ese archivo no es un respaldo del diario de Market Movers.',needDate:'Elige una fecha.',needPnl:'Escribe precio de entrada y salida, o un P&L neto.',
 eqNote:'P&L neto acumulado',calSum:'{n} días operados · {w} en verde · {l} en rojo',demoNote:'Operaciones de ejemplo cargadas. Bórralas cuando quieras con "Borrar todas las operaciones".',
@@ -425,7 +444,7 @@ function render(){
   [t('st_trades'),String(list.length),'',(Object.keys(days).length?(C.length/Object.keys(days).length).toFixed(1):'0')+' '+t('perDay')]
  ];
  $('stats').innerHTML=S.map(function(s){return '<div class="card stat"><div class="l">'+esc(s[0])+'</div><div class="v '+s[2]+'">'+esc(s[1])+'</div><div class="s">'+esc(s[3])+'</div></div>'}).join('');
- drawEquity(C);drawCal(days,C);drawBreakdown(C);drawDisc(C);drawTable(list);
+ drawEquity(C);drawCal(days,C);drawBreakdown(C);drawDisc(C);drawTable(list);drawDay();
  $('eqNote').textContent=t('eqNote');
 }
 function drawEquity(C){
@@ -453,7 +472,7 @@ function drawCal(days,C){
  var n=0,w=0,l=0,tot=0;
  for(var d=1;d<=dim;d++){var key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=days[key],cls='d';
   if(v!=null){n++;tot+=v;if(v>0){cls+=' win';w++}else if(v<0){cls+=' loss';l++}else cls+=' flat'}
-  if(key===today)cls+=' today';
+  if(key===today)cls+=' today';if(key===SEL_DAY)cls+=' sel';
   h+='<div class="'+cls+'"'+(v!=null?' data-day="'+key+'" role="button" tabindex="0" title="'+esc(money(v,true))+'"':'')+'><span class="n">'+d+'</span>'+(v!=null?'<span><div class="p '+(v>=0?'pos':'neg')+'">'+short$(v)+'</div><div class="t">'+cnt[key]+'×</div></span>':'')+'</div>'}
  $('cal').innerHTML=h;
  $('calSum').innerHTML=n?esc(fmt(t('calSum'),{n:n,w:w,l:l}))+' · <span class="'+(tot>=0?'pos':'neg')+'">'+esc(money(tot,true))+'</span>':'';
@@ -477,13 +496,37 @@ function drawBreakdown(C){
 function drawDisc(C){
  var G={};C.forEach(function(o){if(o.x.plan==null)return;var k=o.x.plan?t('planY'):t('planN');var g=G[k]||(G[k]={n:0,w:0,net:0});g.n++;if(o.c.net>0)g.w++;g.net+=o.c.net});
  C.forEach(function(o){if(o.x.emo==='fomo'||o.x.emo==='revenge'){var k=t('e_'+o.x.emo);var g=G[k]||(G[k]={n:0,w:0,net:0});g.n++;if(o.c.net>0)g.w++;g.net+=o.c.net}});
- bars(G,$('disc'));$('discNote').textContent=t('discNote');
+ if(!Object.keys(G).length){$('disc').innerHTML='<p class="note" style="margin:0">'+esc(t('discEmpty'))+'</p>'}else bars(G,$('disc'));$('discNote').textContent=t('discNote');
 }
+var OPEN={},SHOW_ALL=false,SEL_DAY=null,SHOTS={};
+function num2(v){var n=num(v);return n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:4})}
+function detailHtml(x){var c=calc(x),tg=[];
+ if(x.acct)tg.push('<span class="tag">'+esc(x.acct)+'</span>');
+ (x.setups||[]).forEach(function(s){tg.push('<span class="tag g">'+esc(t('su_'+s))+'</span>')});
+ if(x.session)tg.push('<span class="tag">'+esc(t('s_'+x.session))+'</span>');
+ if(x.strat)tg.push('<span class="tag">'+esc(t('st_'+x.strat))+'</span>');
+ if(x.emo)tg.push('<span class="tag'+((x.emo==='fomo'||x.emo==='revenge'||x.emo==='fear')?' r':'')+'">'+esc(t('e_'+x.emo))+'</span>');
+ if(x.plan!=null)tg.push('<span class="tag '+(x.plan?'g':'r')+'">'+esc(t(x.plan?'planYes':'planNo'))+'</span>');
+ if(x.rating)tg.push('<span class="tag">'+esc(t('stars'))+' '+'★★★★★'.slice(0,x.rating)+'</span>');
+ var lv='<div class="lv"><span>'+esc(t('entry'))+' <b>'+num2(x.entry)+'</b></span><span>'+esc(t('exit'))+' <b>'+num2(x.exit)+'</b></span><span>'+esc(t('stop'))+' <b>'+num2(x.stop)+'</b></span>'+(num(x.target)!=null?'<span>'+esc(t('target').replace(/ \(.*\)/,''))+' <b>'+num2(x.target)+'</b></span>':'')+(c.risk!=null?'<span>'+esc(t('risk2'))+' <b>'+money(c.risk)+'</b></span>':'')+'</div>';
+ var notes=x.notes&&String(x.notes).trim()?'<p class="tn">'+esc(x.notes)+'</p>':'<p class="tn empty">'+esc(t('noNotes'))+'</p>';
+ var shot=(x.hasShot||x.shot)?'<div data-shot="'+esc(x.id)+'">'+(SHOTS[x.id]||x.shot?'<img alt="" src="'+(SHOTS[x.id]||x.shot)+'">':'<span class="note">…</span>')+'</div>':'';
+ return '<div class="dv">'+(tg.length?'<div class="tags">'+tg.join('')+'</div>':'')+notes+lv+shot+'<div><button type="button" class="btn sm" data-edit="'+esc(x.id)+'">'+esc(t('edit'))+'</button></div></div>'}
+function loadShots(root){root.querySelectorAll('[data-shot]').forEach(function(el){var id=el.getAttribute('data-shot');if(SHOTS[id]||el.querySelector('img'))return;
+ getShot(id).then(function(sh){if(!sh){el.innerHTML='';return}SHOTS[id]=sh;el.innerHTML='<img alt="" src="'+sh+'">'}).catch(function(){el.innerHTML=''})})}
+function drawDay(){var box=$('dayView');if(!SEL_DAY){box.hidden=true;box.innerHTML='';return}
+ var list=filtered().filter(function(x){return x.date===SEL_DAY});if(!list.length){SEL_DAY=null;box.hidden=true;return}
+ var tot=0;list.forEach(function(x){var c=calc(x);if(c.net!=null)tot+=c.net});
+ var d=parseD(SEL_DAY),title=d.toLocaleDateString(lang==='es'?'es':'en-US',{weekday:'long',month:'long',day:'numeric'});
+ box.innerHTML='<div class="dh"><h3>'+esc(title.charAt(0).toUpperCase()+title.slice(1))+'</h3><span class="note">'+esc(fmt(t('tradesN'),{n:list.length}))+' · <span class="'+(tot>=0?'pos':'neg')+'">'+money(tot,true)+'</span></span></div>'+
+  list.map(function(x){var c=calc(x);return '<div class="it"><div class="ih"><span>'+(x.time?'<span class="note">'+esc(x.time)+'</span> ':'')+'<b>'+esc(x.inst)+'</b> <span class="pill '+(x.side==='short'?'short':'long')+'">'+esc(t(x.side==='short'?'short':'long'))+'</span> <span class="note">×'+esc(x.qty||'')+'</span></span><span class="r" style="font-family:var(--mono)">'+(c.r==null?'':'<span class="'+(c.r>=0?'pos':'neg')+'">'+(c.r>=0?'+':'')+c.r.toFixed(2)+'R</span> · ')+'<span class="'+(c.net>=0?'pos':'neg')+'">'+money(c.net,true)+'</span></span></div>'+detailHtml(x)+'</div>'}).join('');
+ box.hidden=false;loadShots(box)}
 function drawTable(list){
  var rows=list.slice().reverse();
  $('tCount').textContent=fmt(t('tradesN'),{n:list.length});
  $('tbody').innerHTML=rows.length?rows.map(function(x){var c=calc(x);var d=parseD(x.date);
-  return '<tr class="tr" data-id="'+esc(x.id)+'" tabindex="0"><td>'+esc(d.toLocaleDateString(lang==='es'?'es':'en-US',{month:'short',day:'numeric'}))+(x.time?' <span class="note tm">'+esc(x.time)+'</span>':'')+((x.hasShot||x.shot)?' <span title="screenshot" aria-label="screenshot">▣</span>':'')+'</td><td>'+esc(x.inst)+'</td><td><span class="pill '+(x.side==='short'?'short':'long')+'">'+esc(t(x.side==='short'?'short':'long'))+'</span></td><td class="hide-sm">'+esc(x.qty||'')+'</td><td class="hide-sm">'+esc((x.setups||[]).map(function(s){return t('su_'+s)}).join(', '))+'</td><td class="hide-sm">'+esc(x.session?t('s_'+x.session):'')+'</td><td class="r '+(c.r==null?'':(c.r>=0?'pos':'neg'))+'">'+(c.r==null?'—':(c.r>=0?'+':'')+c.r.toFixed(2))+'</td><td class="r '+(c.net==null?'':(c.net>=0?'pos':'neg'))+'">'+money(c.net,true)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="note">'+esc(t('noData'))+'</td></tr>';
+  return '<tr class="tr'+((SHOW_ALL||OPEN[x.id])?' open':'')+'" data-id="'+esc(x.id)+'" tabindex="0" aria-expanded="'+!!(SHOW_ALL||OPEN[x.id])+'"><td>'+esc(d.toLocaleDateString(lang==='es'?'es':'en-US',{month:'short',day:'numeric'}))+(x.time?' <span class="note tm">'+esc(x.time)+'</span>':'')+((x.hasShot||x.shot)?' <span title="screenshot" aria-label="screenshot">▣</span>':'')+'</td><td>'+esc(x.inst)+'</td><td><span class="pill '+(x.side==='short'?'short':'long')+'">'+esc(t(x.side==='short'?'short':'long'))+'</span></td><td class="hide-sm">'+esc(x.qty||'')+'</td><td class="hide-sm">'+esc((x.setups||[]).map(function(s){return t('su_'+s)}).join(', '))+'</td><td class="hide-sm">'+esc(x.session?t('s_'+x.session):'')+'</td><td class="r '+(c.r==null?'':(c.r>=0?'pos':'neg'))+'">'+(c.r==null?'—':(c.r>=0?'+':'')+c.r.toFixed(2))+'</td><td class="r '+(c.net==null?'':(c.net>=0?'pos':'neg'))+'">'+money(c.net,true)+'</td></tr>'+((SHOW_ALL||OPEN[x.id])?'<tr class="det"><td colspan="8">'+detailHtml(x)+'</td></tr>':'')}).join(''):'<tr><td colspan="8" class="note">'+esc(t('noData'))+'</td></tr>';
+ $('notesAll').textContent=t(SHOW_ALL?'hideNotes':'showNotes');loadShots($('tbody'));
 }
 /* ---------- form ---------- */
 function chips(el,items,prefix,key,multi){
@@ -540,16 +583,17 @@ $('form').addEventListener('submit',function(e){e.preventDefault();readForm();
   calMonth=new Date(parseD(rec.date).getFullYear(),parseD(rec.date).getMonth(),1);closeForm();fillFilters();render();toast(t('saved'))}).catch(function(e){$('saveBtn').disabled=false;$('saveBtn').textContent=t('save');if(e.code!=='auth')toast(e.code==='net'?t('e_net'):t('storageErr'))});
 });
 $('delBtn').onclick=function(){if(!editing)return;var id=editing;ask(t('delQ'),t('yesDel')).then(function(ok){if(!ok)return;delTrade(id).then(function(){trades=trades.filter(function(x){return x.id!==id});closeForm();fillFilters();render();toast(t('deleted'))}).catch(function(e){if(e.code!=='auth')toast(t('e_net'))})})};
-$('tbody').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(!tr)return;openForm(trades.filter(function(x){return x.id===tr.getAttribute('data-id')})[0])});
+function editFrom(e){var b=e.target.closest('[data-edit]');if(!b)return false;openForm(trades.filter(function(x){return x.id===b.getAttribute('data-edit')})[0]);return true}
+$('tbody').addEventListener('click',function(e){if(editFrom(e))return;if(e.target.closest('tr.det'))return;var tr=e.target.closest('tr[data-id]');if(!tr)return;var id=tr.getAttribute('data-id');if(SHOW_ALL){SHOW_ALL=false;OPEN={};OPEN[id]=true}else OPEN[id]=!OPEN[id];drawTable(filtered())});
+$('dayView').addEventListener('click',editFrom);
+$('notesAll').onclick=function(){SHOW_ALL=!SHOW_ALL;OPEN={};drawTable(filtered())};
 $('tbody').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)tr.click()}});
 ['fAcct','fRange','fInst'].forEach(function(id){$(id).onchange=function(){if(id==='fRange')lsSet('range',$(id).value);calMonth=null;render()}});
 $('bdTabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;bdKey=b.getAttribute('data-bd');render()};
 $('calPrev').onclick=function(){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);render()};
 $('calNext').onclick=function(){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);render()};
 $('calToday').onclick=function(){var d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1);render()};
-function calDay(e){var c=e.target.closest('[data-day]');if(!c)return;var day=c.getAttribute('data-day');var rows=document.querySelectorAll('#tbody tr[data-id]');
- var target=null;rows.forEach(function(r){var x=trades.filter(function(z){return z.id===r.getAttribute('data-id')})[0];if(!target&&x&&x.date===day)target=r});
- if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='2px solid #E3B04B';setTimeout(function(){target.style.outline=''},1600)}}
+function calDay(e){var c=e.target.closest('[data-day]');if(!c)return;var day=c.getAttribute('data-day');SEL_DAY=(SEL_DAY===day?null:day);render();if(SEL_DAY){var b=$('dayView');setTimeout(function(){b.scrollIntoView({behavior:'smooth',block:'nearest'})},30)}}
 $('cal').addEventListener('click',calDay);$('cal').addEventListener('keydown',function(e){if(e.key==='Enter')calDay(e)});
 document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-lang');lsSet('lang',lang);applyLang()}});
 function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
